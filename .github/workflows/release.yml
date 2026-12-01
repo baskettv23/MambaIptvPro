@@ -43,11 +43,16 @@ jobs:
           java-version: '21'
           cache: gradle
 
-      - name: Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: SDK platform y build-tools
-        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0" > /dev/null
+      - name: Android SDK (preinstalado en el runner)
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)"
+          echo "sdkmanager: $SM"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" --install "platforms;android-35" "build-tools;35.0.0" "platform-tools" > /dev/null
+          ls "$SDK/build-tools"
 
       - name: Versión desde el tag
         id: ver
