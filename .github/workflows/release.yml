@@ -10,6 +10,10 @@ on:
         description: 'Solo comprobar que compila (APK debug, sin firmar ni publicar)'
         type: boolean
         default: false
+      version:
+        description: 'Publicar release desde aquí (crea el tag). Ej: 1.0.1 — vacío = usar version.json sin publicar'
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -56,9 +60,17 @@ jobs:
 
       - name: Versión desde el tag
         id: ver
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_SOLO: ${{ inputs.solo_compilar }}
         run: |
+          RELEASE=false
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
             VERSION="${GITHUB_REF_NAME#v}"
+            RELEASE=true
+          elif [[ -n "$INPUT_VERSION" ]]; then
+            VERSION="${INPUT_VERSION#v}"
+            [[ "$INPUT_SOLO" == "true" ]] || RELEASE=true
           else
             VERSION="$(node -p "require('./version.json').version")"
           fi
@@ -67,6 +79,11 @@ jobs:
             exit 1
           fi
           CODE=$(( BASH_REMATCH[1] * 10000 + BASH_REMATCH[2] * 100 + BASH_REMATCH[3] ))
+          if [[ "$RELEASE" == "true" && "$GITHUB_REF_TYPE" != "tag" ]] && git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "::error::El tag v$VERSION ya existe"; exit 1
+          fi
+          echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
           echo "Versión $VERSION (versionCode $CODE)"
@@ -197,7 +214,7 @@ jobs:
           path: dist/*
 
       - name: Notas del release
-        if: github.ref_type == 'tag'
+        if: steps.ver.outputs.release == 'true'
         run: |
           {
             echo "## MAMBA IPTV PRO v${{ steps.ver.outputs.version }}"
@@ -214,10 +231,12 @@ jobs:
           } > "$RUNNER_TEMP/notes.md"
 
       - name: Publicar release
-        if: github.ref_type == 'tag'
+        if: steps.ver.outputs.release == 'true'
         uses: softprops/action-gh-release@v2
         with:
           name: MAMBA IPTV PRO v${{ steps.ver.outputs.version }}
+          tag_name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           body_path: ${{ runner.temp }}/notes.md
           files: |
             dist/${{ env.APK_NAME }}.apk
@@ -226,7 +245,7 @@ jobs:
           make_latest: true
 
       - name: Actualizar version.json en main (actualizador de la app)
-        if: github.ref_type == 'tag'
+        if: steps.ver.outputs.release == 'true'
         run: |
           cp version.json "$RUNNER_TEMP/version.json"
           git checkout -- .
