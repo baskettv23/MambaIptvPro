@@ -157,18 +157,26 @@ jobs:
       - name: Keystore desde secrets
         if: ${{ !inputs.solo_compilar }}
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 || vars.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || vars.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS || vars.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || vars.KEY_PASSWORD }}
+          IN_VARS: ${{ format('{0}{1}{2}{3}', vars.KEYSTORE_BASE64 && 'KEYSTORE_BASE64 ' || '', vars.KEYSTORE_PASSWORD && 'KEYSTORE_PASSWORD ' || '', vars.KEY_ALIAS && 'KEY_ALIAS ' || '', vars.KEY_PASSWORD && 'KEY_PASSWORD' || '') }}
         run: |
+          MISSING=""
           for s in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
-            if [[ -z "${!s}" ]]; then
-              echo "::error::Falta el secret $s (Settings → Secrets and variables → Actions)"
-              exit 1
-            fi
+            if [[ -z "${!s}" ]]; then MISSING="$MISSING $s"; echo "❌ $s: NO encontrado"; else echo "✅ $s: encontrado"; fi
           done
-          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/release.jks"
+          if [[ -n "$IN_VARS" ]]; then
+            echo "::warning::Estos valores están en *Variables* en vez de *Secrets* (funciona, pero es mejor moverlos a Secrets): $IN_VARS"
+          fi
+          if [[ -n "$MISSING" ]]; then
+            echo "::error::Faltan secrets:$MISSING (Settings → Secrets and variables → Actions → Repository secrets)"
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n\t ' | base64 -d > "$RUNNER_TEMP/release.jks" \
+            || { echo "::error::KEYSTORE_BASE64 no es base64 válido (¿se cortó al copiarlo?)"; exit 1; }
+          echo "Keystore: $(stat -c %s "$RUNNER_TEMP/release.jks") bytes"
           keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null \
             || { echo "::error::El keystore, la contraseña o el alias no coinciden"; exit 1; }
           echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
@@ -176,9 +184,9 @@ jobs:
       - name: Compilar APK release
         if: ${{ !inputs.solo_compilar }}
         env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || vars.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS || vars.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || vars.KEY_PASSWORD }}
         working-directory: android
         run: |
           chmod +x gradlew
@@ -189,8 +197,8 @@ jobs:
       - name: Verificar firma con apksigner
         if: ${{ !inputs.solo_compilar }}
         env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || vars.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS || vars.KEY_ALIAS }}
         run: |
           APK="$(ls android/app/build/outputs/apk/release/*.apk | head -1)"
           if [[ -z "$APK" || "$APK" == *unsigned* ]]; then
