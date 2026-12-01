@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050508">
+  <meta name="description" content="MAMBA IPTV PRO — reproductor IPTV para listas M3U y Xtream Codes. Web, PWA y Android TV.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>MAMBA IPTV PRO</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/favicon.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.8.2/dist/mpegts.js" defer></script>
+</head>
+<body>
+  <div id="app">
+    <!-- ============ TOPBAR ============ -->
+    <header class="topbar panel">
+      <button class="icon-btn only-mobile" id="btnMenu" aria-label="Categorías" data-nav>
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div class="brand" aria-label="MAMBA IPTV PRO">
+        <span class="brand-m">M</span>
+        <span class="brand-txt">MAMBA<small>IPTV <b>PRO</b></small></span>
+      </div>
+
+      <nav class="tabs" id="tabs" role="tablist">
+        <button class="tab active" data-tab="live" role="tab" data-nav>
+          <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8M8 2l4 3 4-3"/></svg><span>Live</span>
+        </button>
+        <button class="tab" data-tab="movie" role="tab" data-nav>
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4"/></svg><span>Películas</span>
+        </button>
+        <button class="tab" data-tab="series" role="tab" data-nav>
+          <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M6 3h12M9 13l5 3-5 3z"/></svg><span>Series</span>
+        </button>
+        <button class="tab" data-tab="fav" role="tab" data-nav>
+          <svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg><span>Favoritos</span>
+        </button>
+        <button class="tab" data-tab="recent" role="tab" data-nav>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>Recientes</span>
+        </button>
+      </nav>
+
+      <div class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="search" type="search" placeholder="Buscar canal, película o serie…" autocomplete="off" spellcheck="false" data-nav>
+        <button class="clear" id="searchClear" aria-label="Limpiar" hidden data-nav>×</button>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="btnLists" aria-label="Listas" title="Listas" data-nav>
+          <svg viewBox="0 0 24 24"><path d="M4 6h12M4 12h12M4 18h8M18 15v6M15 18h6"/></svg>
+        </button>
+        <button class="icon-btn" id="btnSettings" aria-label="Ajustes" title="Ajustes" data-nav>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============ BODY ============ -->
+    <div class="layout">
+      <aside class="sidebar panel" id="sidebar">
+        <div class="side-head">
+          <span>Categorías</span>
+          <span class="badge" id="catTotal">0</span>
+        </div>
+        <ul class="cats" id="cats"></ul>
+      </aside>
+      <div class="scrim" id="scrim" hidden></div>
+
+      <main class="content" id="content">
+        <div class="content-head">
+          <h1 id="viewTitle">Live</h1>
+          <span class="count" id="viewCount">0</span>
+          <span class="list-name" id="activeListName"></span>
+        </div>
+        <div class="grid" id="grid"></div>
+        <div class="sentinel" id="sentinel"></div>
+        <div class="empty" id="empty" hidden>
+          <div class="empty-icon">M</div>
+          <h2 id="emptyTitle">Sin listas todavía</h2>
+          <p id="emptyText">Añade una lista M3U, un archivo o tu cuenta Xtream Codes para empezar.</p>
+          <button class="btn primary" id="emptyAdd" data-nav>Añadir lista</button>
+        </div>
+      </main>
+    </div>
+
+    <!-- progreso de carga -->
+    <div class="loader" id="loader" hidden>
+      <div class="loader-box panel">
+        <div class="spinner"></div>
+        <div class="loader-text" id="loaderText">Cargando…</div>
+        <div class="bar"><i id="loaderBar"></i></div>
+      </div>
+    </div>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+  </div>
+
+  <!-- ============ PLAYER ============ -->
+  <section class="player" id="player" hidden aria-label="Reproductor">
+    <div class="video-wrap" id="videoWrap">
+      <video id="video" playsinline webkit-playsinline preload="auto"></video>
+    </div>
+    <div class="player-status" id="playerStatus" hidden>
+      <div class="spinner"></div><span id="playerStatusText">Cargando…</span>
+    </div>
+
+    <div class="player-ui" id="playerUI">
+      <div class="p-top">
+        <button class="icon-btn" id="pBack" aria-label="Volver" data-nav>
+          <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <img class="p-logo" id="pLogo" alt="" hidden>
+        <div class="p-info">
+          <div class="p-title" id="pTitle"></div>
+          <div class="p-sub" id="pSub"></div>
+          <div class="p-epg" id="pEpg" hidden>
+            <div class="epg-now"><b>AHORA</b> <span id="pEpgNow"></span><i class="epg-bar"><em id="pEpgBar"></em></i></div>
+            <div class="epg-next"><b>DESPUÉS</b> <span id="pEpgNext"></span></div>
+          </div>
+        </div>
+        <span class="p-badge" id="pBadge">LIVE</span>
+        <button class="icon-btn" id="pFav" aria-label="Favorito" data-nav>
+          <svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>
+        </button>
+      </div>
+
+      <div class="p-bottom">
+        <div class="p-progress" id="pProgressRow">
+          <span class="time" id="pCur">0:00</span>
+          <input type="range" id="pSeek" min="0" max="1000" value="0" step="1" aria-label="Progreso" data-nav>
+          <span class="time" id="pDur">0:00</span>
+        </div>
+        <div class="p-controls">
+          <div class="grp">
+            <button class="icon-btn" id="pPrev" aria-label="Anterior" data-nav><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5l-10 7 10 7z"/></svg></button>
+            <button class="icon-btn" id="pRew" aria-label="Retroceder 10s" data-nav><svg viewBox="0 0 24 24"><path d="M11 6L4 12l7 6zM20 6l-7 6 7 6z"/></svg></button>
+            <button class="icon-btn big" id="pPlay" aria-label="Reproducir/Pausa" data-nav>
+              <svg class="ic-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>
+              <svg class="ic-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>
+            </button>
+            <button class="icon-btn" id="pFwd" aria-label="Avanzar 10s" data-nav><svg viewBox="0 0 24 24"><path d="M13 6l7 6-7 6zM4 6l7 6-7 6z"/></svg></button>
+            <button class="icon-btn" id="pNext" aria-label="Siguiente" data-nav><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button>
+          </div>
+          <div class="grp">
+            <button class="icon-btn" id="pMute" aria-label="Silenciar" data-nav>
+              <svg class="ic-vol" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
+              <svg class="ic-muted" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/></svg>
+            </button>
+            <input type="range" id="pVol" min="0" max="100" value="100" aria-label="Volumen" data-nav>
+            <button class="chip" id="pAspect" aria-label="Aspecto" data-nav>AJUSTAR</button>
+            <button class="icon-btn" id="pPip" aria-label="Imagen en imagen" data-nav><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="11" width="8" height="7" rx="1"/></svg></button>
+            <button class="chip vlc" id="pVlc" aria-label="Abrir en VLC" data-nav>VLC</button>
+            <button class="icon-btn" id="pFull" aria-label="Pantalla completa" data-nav><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="zap" id="zap" hidden></div>
+  </section>
+
+  <!-- ============ MODALES ============ -->
+  <div class="modal" id="mLists" hidden role="dialog" aria-modal="true" aria-labelledby="mListsT">
+    <div class="modal-box panel wide">
+      <div class="modal-head">
+        <h2 id="mListsT">Gestor de listas</h2>
+        <button class="icon-btn close" data-close aria-label="Cerrar" data-nav>×</button>
+      </div>
+      <div class="lists" id="listsBox"></div>
+      <div class="seg" role="tablist">
+        <button class="seg-btn active" data-src="url" data-nav>URL M3U</button>
+        <button class="seg-btn" data-src="file" data-nav>Archivo</button>
+        <button class="seg-btn" data-src="xtream" data-nav>Xtream Codes</button>
+      </div>
+      <form class="src-form" id="fUrl" data-src="url">
+        <label>Nombre<input name="name" placeholder="Mi lista" data-nav></label>
+        <label>URL de la lista (M3U / M3U8)<input name="url" type="url" required placeholder="http://servidor/lista.m3u" data-nav></label>
+        <button class="btn primary" type="submit" data-nav>Añadir y cargar</button>
+      </form>
+      <form class="src-form" id="fFile" data-src="file" hidden>
+        <label>Nombre<input name="name" placeholder="Lista local" data-nav></label>
+        <label class="file-pick">Archivo .m3u / .m3u8 / .txt<input name="file" type="file" accept=".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl,text/plain" required data-nav></label>
+        <button class="btn primary" type="submit" data-nav>Importar</button>
+      </form>
+      <form class="src-form" id="fXtream" data-src="xtream" hidden>
+        <label>Nombre<input name="name" placeholder="Mi servidor" data-nav></label>
+        <label>Servidor (con puerto)<input name="server" required placeholder="http://dominio.com:8080" data-nav></label>
+        <div class="row2">
+          <label>Usuario<input name="user" required autocomplete="off" data-nav></label>
+          <label>Contraseña<input name="pass" type="password" required autocomplete="off" data-nav></label>
+        </div>
+        <div class="row3">
+          <label class="check"><input type="checkbox" name="live" checked data-nav> Live</label>
+          <label class="check"><input type="checkbox" name="vod" checked data-nav> Películas</label>
+          <label class="check"><input type="checkbox" name="series" checked data-nav> Series</label>
+        </div>
+        <label>Formato de directos
+          <select name="output" data-nav><option value="m3u8">HLS (.m3u8)</option><option value="ts">MPEG-TS (.ts)</option></select>
+        </label>
+        <button class="btn primary" type="submit" data-nav>Conectar</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="mSettings" hidden role="dialog" aria-modal="true" aria-labelledby="mSettingsT">
+    <div class="modal-box panel wide">
+      <div class="modal-head">
+        <h2 id="mSettingsT">Ajustes</h2>
+        <button class="icon-btn close" data-close aria-label="Cerrar" data-nav>×</button>
+      </div>
+      <div class="settings">
+        <section>
+          <h3>Reproducción</h3>
+          <label>Motor de vídeo
+            <select id="sEngine" data-nav>
+              <option value="auto">Automático (HLS.js / mpegts.js / nativo)</option>
+              <option value="hlsjs">Forzar HLS.js</option>
+              <option value="mpegts">Forzar mpegts.js</option>
+              <option value="native">Forzar reproductor nativo</option>
+            </select>
+          </label>
+          <label>Buffer HLS (segundos)
+            <select id="sBuffer" data-nav>
+              <option value="10">10 s — baja latencia</option>
+              <option value="20">20 s</option>
+              <option value="30">30 s — equilibrado</option>
+              <option value="60">60 s — conexiones lentas</option>
+              <option value="120">120 s — máximo</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="sAutoplayLast" data-nav> Abrir el último canal al iniciar</label>
+          <label class="check"><input type="checkbox" id="sShowEpgCards" data-nav> Mostrar programa actual en tarjetas Live</label>
+        </section>
+        <section>
+          <h3>Red</h3>
+          <label>Proxy CORS <small>(vacío = sin proxy; usa {url} para la URL codificada)</small>
+            <input id="sProxy" placeholder="https://corsproxy.io/?url={url}" data-nav>
+          </label>
+          <label class="check"><input type="checkbox" id="sProxyStreams" data-nav> Usar proxy también para los streams</label>
+          <label>User-Agent <small>(se aplica en la app Android)</small>
+            <input id="sUA" placeholder="Por defecto del sistema (ej. VLC/3.0.20 LibVLC/3.0.20)" data-nav>
+          </label>
+        </section>
+        <section>
+          <h3>Guía EPG (XMLTV)</h3>
+          <label>URL XMLTV (.xml o .xml.gz)
+            <input id="sEpg" placeholder="http://servidor/epg.xml.gz" data-nav>
+          </label>
+          <div class="btn-row">
+            <button class="btn" id="sEpgLoad" data-nav>Cargar guía</button>
+            <button class="btn ghost" id="sEpgClear" data-nav>Borrar guía</button>
+            <span class="muted" id="sEpgInfo"></span>
+          </div>
+        </section>
+        <section>
+          <h3>Control parental</h3>
+          <p class="muted" id="sPinState"></p>
+          <div class="btn-row">
+            <button class="btn" id="sPinSet" data-nav>Establecer PIN</button>
+            <button class="btn ghost" id="sPinRemove" data-nav>Quitar PIN</button>
+            <button class="btn ghost" id="sLockNow" data-nav>Bloquear ahora</button>
+          </div>
+          <label class="check"><input type="checkbox" id="sAutoAdult" data-nav> Bloquear automáticamente categorías adultas (XXX, Adult, +18)</label>
+          <div class="blocked">
+            <div class="blocked-head"><b>Categorías bloqueadas</b><input id="sBlockFilter" placeholder="Filtrar…" data-nav></div>
+            <div class="blocked-list" id="sBlockList"></div>
+          </div>
+        </section>
+        <section>
+          <h3>Copia de seguridad</h3>
+          <label class="check"><input type="checkbox" id="sBackupItems" checked data-nav> Incluir el contenido de las listas</label>
+          <div class="btn-row">
+            <button class="btn" id="sBackup" data-nav>Exportar JSON</button>
+            <label class="btn ghost file-btn" data-nav tabindex="0">Restaurar JSON<input type="file" id="sRestore" accept=".json,application/json" hidden></label>
+          </div>
+        </section>
+        <section>
+          <h3>Datos y app</h3>
+          <div class="btn-row">
+            <button class="btn ghost" id="sClearHistory" data-nav>Borrar recientes</button>
+            <button class="btn ghost" id="sClearFavs" data-nav>Borrar favoritos</button>
+            <button class="btn" id="sCheckUpdate" data-nav>Buscar actualización</button>
+          </div>
+          <p class="muted">MAMBA IPTV PRO <b id="sVersion"></b> · No incluye contenido: reproduce solo las listas que añadas.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="mPin" hidden role="dialog" aria-modal="true" aria-labelledby="mPinT">
+    <div class="modal-box panel narrow">
+      <div class="modal-head">
+        <h2 id="mPinT">PIN</h2>
+        <button class="icon-btn close" data-close aria-label="Cerrar" data-nav>×</button>
+      </div>
+      <p class="muted center" id="mPinMsg">Introduce el PIN de 4 dígitos</p>
+      <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+      <div class="pin-pad" id="pinPad">
+        <button data-k="1" data-nav>1</button><button data-k="2" data-nav>2</button><button data-k="3" data-nav>3</button>
+        <button data-k="4" data-nav>4</button><button data-k="5" data-nav>5</button><button data-k="6" data-nav>6</button>
+        <button data-k="7" data-nav>7</button><button data-k="8" data-nav>8</button><button data-k="9" data-nav>9</button>
+        <button data-k="del" data-nav>⌫</button><button data-k="0" data-nav>0</button><button data-k="ok" class="ok" data-nav>OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="mUpdate" hidden role="dialog" aria-modal="true" aria-labelledby="mUpdateT">
+    <div class="modal-box panel">
+      <div class="modal-head">
+        <h2 id="mUpdateT">Actualización disponible</h2>
+        <button class="icon-btn close" data-close aria-label="Cerrar" data-nav>×</button>
+      </div>
+      <div class="update-ver"><span id="uCur"></span><b>→</b><span id="uNew" class="new"></span></div>
+      <p class="muted" id="uDate"></p>
+      <ul class="changelog" id="uLog"></ul>
+      <div class="btn-row end">
+        <button class="btn ghost" id="uLater" data-nav>Más tarde</button>
+        <button class="btn primary" id="uGet" data-nav>Descargar APK</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="mEpisodes" hidden role="dialog" aria-modal="true" aria-labelledby="mEpisodesT">
+    <div class="modal-box panel wide">
+      <div class="modal-head">
+        <img class="ep-cover" id="epCover" alt="" hidden>
+        <div>
+          <h2 id="mEpisodesT">Serie</h2>
+          <p class="muted" id="epMeta"></p>
+        </div>
+        <button class="icon-btn close" data-close aria-label="Cerrar" data-nav>×</button>
+      </div>
+      <div class="seasons" id="epSeasons"></div>
+      <div class="episodes" id="epList"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="mPrompt" hidden role="dialog" aria-modal="true" aria-labelledby="mPromptT">
+    <div class="modal-box panel narrow">
+      <div class="modal-head">
+        <h2 id="mPromptT">Renombrar</h2>
+        <button class="icon-btn close" data-close aria-label="Cerrar" data-nav>×</button>
+      </div>
+      <form id="fPrompt">
+        <p class="muted" id="mPromptMsg"></p>
+        <input id="mPromptInput" data-nav>
+        <div class="btn-row end">
+          <button type="button" class="btn ghost" data-close data-nav>Cancelar</button>
+          <button type="submit" class="btn primary" id="mPromptOk" data-nav>Aceptar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="parser.js"></script>
+  <script src="updater.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

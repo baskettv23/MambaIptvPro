@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="mamba_bg">#050508</color>
+    <color name="mamba_panel">#0D0F18</color>
+    <color name="mamba_red">#FF003C</color>
+    <color name="mamba_cyan">#00F0FF</color>
+    <color name="mamba_green">#00FF66</color>
+</resources>

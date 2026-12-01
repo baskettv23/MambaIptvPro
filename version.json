@@ -1,0 +1,15 @@
+{
+  "version": "1.0.0",
+  "versionCode": 10000,
+  "date": "2026-12-01",
+  "apk": "https://github.com/baskettv23/MambaIptvPro/releases/latest/download/MAMBA-IPTV-PRO.apk",
+  "mandatory": false,
+  "changelog": [
+    "Primera versión de MAMBA IPTV PRO",
+    "Listas M3U por URL o archivo y cuentas Xtream Codes (Live / Películas / Series)",
+    "Multi-lista, favoritos, recientes y búsqueda instantánea",
+    "Reproductor HLS.js / mpegts.js con reconexión automática, PiP y abrir en VLC",
+    "Guía EPG XMLTV, control parental con PIN y copia de seguridad JSON",
+    "Navegación completa con mando de Android TV"
+  ]
+}

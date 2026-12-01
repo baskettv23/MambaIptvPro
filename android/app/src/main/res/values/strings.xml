@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MAMBA IPTV PRO</string>
+    <string name="title_activity_main">MAMBA IPTV PRO</string>
+    <string name="package_name">com.mamba.iptvpro</string>
+    <string name="custom_url_scheme">com.mamba.iptvpro</string>
+</resources>

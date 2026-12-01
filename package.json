@@ -1,0 +1,17 @@
+{
+  "name": "mamba-iptv-pro",
+  "version": "1.0.0",
+  "description": "MAMBA IPTV PRO - Reproductor IPTV M3U / Xtream Codes (PWA + Android TV)",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build:web": "node -e \"const fs=require('fs');fs.rmSync('www',{recursive:true,force:true});fs.mkdirSync('www/icons',{recursive:true});['index.html','style.css','app.js','parser.js','updater.js','sw.js','manifest.json','version.json'].forEach(f=>fs.copyFileSync(f,'www/'+f));fs.readdirSync('icons').forEach(f=>fs.copyFileSync('icons/'+f,'www/icons/'+f));\"",
+    "sync": "npm run build:web && npx cap sync android",
+    "apk": "npm run sync && cd android && ./gradlew assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/cli": "7.6.11",
+    "@capacitor/core": "7.6.11"
+  }
+}
